@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 import sys
@@ -79,16 +80,27 @@ class HostAnchorTests(unittest.TestCase):
         self.assertEqual(archive.metrics()["restored_frames"], 1)
 
     def test_patch_install_protects_source(self):
-        source = (ROOT/"flow_imb_optimized/pipeline.py").read_bytes()
+        # The installer accepts only the original pipeline hashes. The fixture
+        # comes from n49_reverse_tune_20261212/reference.tar.gz.
+        fixture = Path(__file__).with_name("fixtures") / "pipeline_ad43cb6d.py"
+        pipeline = Path("flow_imb_optimized/pipeline.py")
+        helper = Path("diagnostics/n49_scaling_opt_20261203/run_case.py")
+        source = (ROOT / pipeline).read_bytes()
         with tempfile.TemporaryDirectory() as temp:
-            dst = Path(temp)/"candidate"
-            install(ROOT, dst)
+            baseline = Path(temp) / "baseline"
+            dst = Path(temp) / "candidate"
+            (baseline / pipeline).parent.mkdir(parents=True)
+            (baseline / helper).parent.mkdir(parents=True)
+            shutil.copyfile(fixture, baseline / pipeline)
+            shutil.copyfile(ROOT / helper, baseline / helper)
+            install(baseline, dst)
             self.assertTrue((dst/"flow_imb_optimized/_host_anchor_candidate.py").is_file())
-            self.assertTrue((dst/"diagnostics/n49_scaling_opt_20261203/run_case.py").is_file())
-            self.assertIn(b"aux_h.restore(", (dst/"flow_imb_optimized/pipeline.py").read_bytes())
+            self.assertEqual((dst / helper).read_bytes(), (ROOT / helper).read_bytes())
+            self.assertIn(b"aux_h.restore(", (dst / pipeline).read_bytes())
             with self.assertRaises(ValueError):
-                install(ROOT, dst)
-        self.assertEqual((ROOT/"flow_imb_optimized/pipeline.py").read_bytes(), source)
+                install(baseline, dst)
+            self.assertEqual((baseline / pipeline).read_bytes(), fixture.read_bytes())
+        self.assertEqual((ROOT / pipeline).read_bytes(), source)
 
 
 if __name__ == "__main__":

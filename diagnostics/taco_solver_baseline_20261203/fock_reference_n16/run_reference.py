@@ -116,7 +116,7 @@ def measure(psi, occ, h, center, psi0):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project',required=True,type=Path)
-    parser.add_argument('--trusted',required=True,type=Path)
+    parser.add_argument('--trusted', type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument('--archive',required=True,type=Path)
     parser.add_argument('--config',required=True,type=Path)
     parser.add_argument('--output',required=True,type=Path)

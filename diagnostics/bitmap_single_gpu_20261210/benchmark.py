@@ -1,4 +1,4 @@
-"""Single-GPU H checkpoint bitmap benchmark. Run with the project on PYTHONPATH."""
+"""Single-GPU H checkpoint bitmap benchmark. Run from the project root."""
 import argparse
 import csv
 import hashlib
@@ -13,6 +13,7 @@ import time
 import torch
 import torch.nn.functional as F
 
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 from flow_imb_optimized import checkpoint_compression as codec
 
 ROOT = Path(codec.__file__).resolve().parents[1]
